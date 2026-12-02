@@ -29,31 +29,33 @@ public class LicenseTransactionalService {
         var session = entityManager.unwrap(SessionImplementor.class);
         PersistenceContext context = session.getPersistenceContext();
 
-        // State 1: Transient
         License license = new License("TestLicenseNumber");
+        // expected: license TRANSIENT
         printEntityState(context, hibernateSession, license, "before persist");
 
-        // State 2: Persistent
         entityManager.persist(license);
+        // expected: license MANAGED
         printEntityState(context, hibernateSession, license, "after persist");
 
-        // State 3: Detached
         entityManager.detach(license);
+        // expected: license DETACHED
         printEntityState(context, hibernateSession, license, "after detach");
 
-        // State 4: Persistent for returned instance (after merge)
+        // Persistent for returned instance (after merge)
         License managedLicence = entityManager.merge(license);
+        // expected: managedLicence MANAGED, license DETACHED
         printEntityState(context, hibernateSession, managedLicence, "after merge");
 
-        // State 4: Removed
         entityManager.remove(managedLicence);
+        // expected: managedLicence DELETED, license DETACHED
         printEntityState(context, hibernateSession, managedLicence, "after remove");
 
-        // State: Transient
         entityManager.flush();
+        // expected: managedLicence DELETED or DETACHED, license DETACHED
         printEntityState(context, hibernateSession, managedLicence, "after flush");
 
         entityManager.clear();
+        // expected: managedLicence DETACHED, license DETACHED
         printEntityState(context, hibernateSession, managedLicence, "after clear");
 
         System.out.println("~~~~~~~~~~~~~~~~~~~~");

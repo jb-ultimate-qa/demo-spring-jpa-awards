@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: awards-spr-postgres
+    environment:
+      POSTGRES_DB: awards-spr
+      POSTGRES_USER: demo-user
+      POSTGRES_PASSWORD: demo-pass
+    ports:
+      - "25432:5432"
+    volumes:
+      # Scripts run in alphabetical order on first start (empty data volume):
+      # create_schema.sql, then fill_data.sql
+      - ./src/main/resources/sql-scripts:/docker-entrypoint-initdb.d:ro
+      - awards-spr-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demouser -d awards-spr"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  awards-spr-data:
